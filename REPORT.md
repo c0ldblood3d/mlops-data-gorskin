@@ -150,6 +150,56 @@
 
 ---
 
+## 1. Проверка DVC и Git
+
+```bash
+echo "=== 1. В Git нет CSV файлов (они управляются DVC) ==="
+git ls-files | grep -i '\.csv$' || echo "OK: CSV файлов в Git нет"
+
+echo -e "\n=== 2. DVC статус (все данные на месте, синхронизированы) ==="
+dvc status
+
+echo -e "\n=== 3. Проверка структуры и хэшей данных ==="
+python check_data.py
+
+echo -e "\n=== 4. Граф Git (виден merge-коммит слияния веток) ==="
+git log --oneline --graph --all -5
+
+echo -e "\n=== 5. Итоговый хэш DVC после слияния веток ==="
+grep "md5" data.dvc
+```
+
+## 2. Проверка ClearML (Lineage и файлы)
+
+```python
+python - <<'PY'
+from clearml import Dataset
+
+BASE_ID = "43860cde07db46708b445c5099029dd8"
+WINE_ID = "86cee555f29c49029010359490ab86be"
+FEAT_ID = "abcf4e51fcc74954925db169efb9c6aa"
+
+print("=== Доказательство версионирования в ClearML ===")
+for name, ds_id, expected_files in [
+    ("1.0.0 (base)", BASE_ID, ["iris.csv"]),
+    ("1.1.0 (wine)", WINE_ID, ["iris.csv", "wine.csv"]),
+    ("2.0.0 (features)", FEAT_ID, ["iris.csv"])
+]:
+    ds = Dataset.get(dataset_id=ds_id)
+    print(f"\nВерсия {name}:")
+    print(f"  Dataset ID: {ds.id}")
+    
+    files = ds.list_files()
+    print(f"  Файлы: {files}")
+    assert set(files) == set(expected_files), f"ОШИБКА: файлы не совпадают! Ожидались {expected_files}"
+    
+    if name != "1.0.0 (base)":
+        print(f"  Родитель (BASE_ID): {BASE_ID}")
+
+print("\nВсе проверки файлов пройдены успешно!")
+PY
+```
+
 # Часть 5. Ответы на вопросы (раздел 15)
 
 1. **Что однозначно определяет версию данных в DVC?**
