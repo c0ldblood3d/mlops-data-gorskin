@@ -1,4 +1,8 @@
-# Практическая работа: версионирование данных с DVC и ClearML
+# Практические работы 3 и 4: данные и эксперименты
+
+## Версии данных
+
+Ниже сохранён отчёт выполненной практики 3; версии окружения в этом разделе относятся к её исходному выполнению. Скрипты перенесены в `practice_3/`, корневые команды совместимы. Обновлённое общее окружение и фактические результаты практики 4 приведены в разделе «Эксперименты».
 
 ## Окружение
 
@@ -222,3 +226,91 @@ PY
 
 7. **В каком сценарии удобнее DVC, а в каком ClearML Dataset?**
    DVC — когда данные привязаны к Git-коммитам, важна воспроизводимость кода+данных и автоматическое слияние при мерже веток (проверено: merge driver сработал без конфликтов). ClearML — когда нужен lineage с ветвлением, веб-UI, доступ по ID с любой машины без Git-клонирования, а также наследование неизменённых файлов от parent без повторной загрузки.
+
+<!-- practice-4-results -->
+## Эксперименты
+
+Статус: **локальная проверка на сохранённой копии Wine; сервер ClearML не проверен**.
+
+- Dataset ID: `86cee555f29c49029010359490ab86be`.
+- WINE_SHA256: `38860ba04ace4d402242340bcf40be4bd6f4ebde9144a3dc89dc12c20f7f8e60`; проверен до обучения.
+- MLflow tracking URI: `sqlite:////Users/coldblood3d/Desktop/miit/mlops/practice_2/mlops-data-gorskin/mlflow.db`.
+- Experiment: `miit-mlops-practice-4-gorskin`, ID `1`.
+- Batch ID: `38c56520f725455f91c856beefc890bd`. Сравниваются только runs этой серии.
+- Лучший MLflow run ID: `01d6c66079e24b1e8ae933d1d817a8c2`.
+- Split: train 106, validation 36, test 36; 60/20/20 с округлением, стратификация, random_state=42.
+- Индексы строк: `practice_4/splits.json`; SHA-256 `66c94922d22b239b1a8b25a29a5a0f81e2b5067b441bf73de84915b799448ef0`.
+- StandardScaler обучается только на train и входит в Pipeline Logistic Regression. Random Forest использует исходные признаки.
+
+### Фактическое окружение
+
+| Компонент | Версия |
+|---|---|
+| Python | 3.12.0 |
+| mlflow | 3.10.1 |
+| clearml | 2.1.12 |
+| scikit-learn | 1.8.0 |
+| pandas | 2.3.3 |
+| dvc | 3.67.1 |
+| numpy | 2.2.6 |
+| matplotlib | 3.11.2 |
+| joblib | 1.5.3 |
+
+### Сравнение моделей
+
+| run ID | model family | основные параметры | validation F1 | training time, s |
+|---|---|---|---:|---:|
+| `01d6c66079e24b1e8ae933d1d817a8c2` | logistic_regression | `{"C": "0.01", "config_index": "0", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.008033 |
+| `488707df850e46e9ba91949d0e214a77` | logistic_regression | `{"C": "1.0", "config_index": "1", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.003373 |
+| `383ab1c3bd194104ad6181e5823f2ba9` | logistic_regression | `{"C": "10.0", "config_index": "2", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.002514 |
+| `551ff0a6a791454199cdaa15b848ac31` | random_forest | `{"config_index": "3", "max_depth": "3", "max_features": "sqrt", "min_samples_leaf": "3", "model_type": "random_forest", "n_estimators": "100", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.045865 |
+| `994d1a03c7d24acaa4971371e319adf3` | random_forest | `{"config_index": "4", "max_depth": "6", "max_features": "sqrt", "min_samples_leaf": "2", "model_type": "random_forest", "n_estimators": "200", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.087993 |
+| `50bcfb8af86341498442e02070758cf1` | random_forest | `{"config_index": "5", "max_depth": "None", "max_features": "1.0", "min_samples_leaf": "1", "model_type": "random_forest", "n_estimators": "300", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.150854 |
+
+Выбрана **lr-c001** по максимальному validation F1. При равенстве используется заранее заданный порядок конфигураций (config_index), поэтому выбор не зависит от случайных колебаний времени обучения. Test не использовался при выборе.
+
+### Качество и время
+
+- logistic_regression: validation F1 0.9723–0.9723; обучение 0.0025–0.0080 с.
+- random_forest: validation F1 0.9723–0.9723; обучение 0.0459–0.1509 с.
+
+На этой небольшой выборке сравниваем качество на validation, а измеренное время характеризует только текущую машину. Увеличение числа деревьев и глубины оправдано лишь при улучшении validation F1; по этим шести запускам нельзя делать вывод обо всех возможных конфигурациях.
+
+### Метрики выбранной модели
+
+| Метрика | Validation | Test |
+|---|---:|---:|
+| accuracy | 0.972222 | 1.000000 |
+| precision_weighted | 0.974359 | 1.000000 |
+| recall_weighted | 0.972222 | 1.000000 |
+| f1_weighted | 0.972263 | 1.000000 |
+
+Test оценён после выбора модели. Загруженная через `runs:/<run_id>/model` модель дала те же предсказания с исходными именами признаков. Signature, входной пример из пяти строк, параметры, метрики, теги и изоляция test автоматически проверены; результат — `verification.json` и artifact лучшего run.
+
+### ClearML
+
+Статус: `skipped`. Task ID и Model ID не получены. Регистрация на сервере ещё не завершена; локальная проверка не заменяет этот пункт задания.
+
+### Повторение в чистом окружении
+
+```bash
+poetry sync
+poetry run python --version
+poetry run python -m pip check
+poetry run clearml-init
+poetry run python run_experiments.py \
+  --dataset-id 86cee555f29c49029010359490ab86be \
+  --expected-sha256 38860ba04ace4d402242340bcf40be4bd6f4ebde9144a3dc89dc12c20f7f8e60
+```
+
+Команды MLflow server и проверок приведены в README. Повторный запуск создаёт шесть новых runs в том же experiment. Локальная SQLite-база и артефакты не включены в Git; их воссоздаёт эта команда.
+
+### Проверки выполнения
+
+- Проверка зависимостей pip check: `passed`.
+- Проверка Poetry lock: `passed`.
+- Автоматические тесты: `6 passed in 2.83s`.
+- Проверка повторного запуска: `passed: 2 batches, 12 runs, one experiment, identical split and validation metrics`.
+- Проверка восстановленных DVC-данных: `passed: Iris and Wine SHA-256 match practice 3`.
+
+Полный запуск и публикация в GitHub пока заблокированы отсутствием внешнего сетевого доступа в текущей среде. Для завершения из обычного терминала выполните `bash finish_practice.sh`: команда получит Dataset по ID, опубликует модель в ClearML, обновит идентификаторы в отчёте, выполнит проверки и отправит изменения в GitHub.

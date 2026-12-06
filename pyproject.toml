@@ -1,13 +1,35 @@
 [tool.poetry]
 name = "mlops-data-gorskin"
 version = "0.1.0"
-description = "DVC and ClearML data versioning practice"
+description = "Practices 3 and 4: data versioning and model experiments"
+package-mode = false
 authors = ["Gorskin Andrey andreyka.gorskin@mail.ru"]
 
 
 [tool.poetry.dependencies]
-python = "^3.12"
-pandas = "==3.1.0"
-scikit-learn = "==1.9.1"
+python = ">=3.12,<3.13"
+pandas = "==2.3.3"
+scikit-learn = "==1.8.0"
 dvc = "==3.67.1"
 clearml = "==2.1.12"
+# MLflow's lightweight distribution plus SQLite and Tracking Server components.
+# Full mlflow 3.10.1 restricts cryptography<47, conflicting with DVC's SSH backend.
+mlflow-skinny = "==3.10.1"
+mlflow-tracing = "==3.10.1"
+sqlalchemy = "==2.1.9"
+alembic = "==1.20.1"
+flask = "==3.1.3"
+flask-cors = "==6.0.5"
+gunicorn = {version = "==25.3.0", markers = "sys_platform != 'win32'"}
+huey = "==2.6.0"
+pyarrow = "==23.0.1"
+numpy = "==2.2.6"
+matplotlib = "==3.11.2"
+joblib = "==1.5.3"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "==9.1.1"
+
+[tool.pytest.ini_options]
+testpaths = ["practice_4/tests"]
+pythonpath = ["."]

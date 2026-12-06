@@ -1,0 +1,9 @@
+{
+  "best_run_id": "01d6c66079e24b1e8ae933d1d817a8c2",
+  "pip_check": "passed",
+  "poetry_lock": "passed",
+  "pytest": "6 passed in 2.83s",
+  "reproducibility": "passed: 2 batches, 12 runs, one experiment, identical split and validation metrics",
+  "dvc_data": "passed: Iris and Wine SHA-256 match practice 3",
+  "clearml": "skipped"
+}
