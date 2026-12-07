@@ -230,14 +230,14 @@ PY
 <!-- practice-4-results -->
 ## Эксперименты
 
-Статус: **локальная проверка на сохранённой копии Wine; сервер ClearML не проверен**.
+Источник данных: финализированный ClearML Dataset, полученный по ID.
 
 - Dataset ID: `86cee555f29c49029010359490ab86be`.
 - WINE_SHA256: `38860ba04ace4d402242340bcf40be4bd6f4ebde9144a3dc89dc12c20f7f8e60`; проверен до обучения.
 - MLflow tracking URI: `sqlite:////Users/coldblood3d/Desktop/miit/mlops/practice_2/mlops-data-gorskin/mlflow.db`.
 - Experiment: `miit-mlops-practice-4-gorskin`, ID `1`.
-- Batch ID: `38c56520f725455f91c856beefc890bd`. Сравниваются только runs этой серии.
-- Лучший MLflow run ID: `01d6c66079e24b1e8ae933d1d817a8c2`.
+- Batch ID: `71d3146cc20c4b53a8ba24ea65d764c3`. Сравниваются только runs этой серии.
+- Лучший MLflow run ID: `d05021e446ab4049835151f7fb61461c`.
 - Split: train 106, validation 36, test 36; 60/20/20 с округлением, стратификация, random_state=42.
 - Индексы строк: `practice_4/splits.json`; SHA-256 `66c94922d22b239b1a8b25a29a5a0f81e2b5067b441bf73de84915b799448ef0`.
 - StandardScaler обучается только на train и входит в Pipeline Logistic Regression. Random Forest использует исходные признаки.
@@ -260,19 +260,19 @@ PY
 
 | run ID | model family | основные параметры | validation F1 | training time, s |
 |---|---|---|---:|---:|
-| `01d6c66079e24b1e8ae933d1d817a8c2` | logistic_regression | `{"C": "0.01", "config_index": "0", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.008033 |
-| `488707df850e46e9ba91949d0e214a77` | logistic_regression | `{"C": "1.0", "config_index": "1", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.003373 |
-| `383ab1c3bd194104ad6181e5823f2ba9` | logistic_regression | `{"C": "10.0", "config_index": "2", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.002514 |
-| `551ff0a6a791454199cdaa15b848ac31` | random_forest | `{"config_index": "3", "max_depth": "3", "max_features": "sqrt", "min_samples_leaf": "3", "model_type": "random_forest", "n_estimators": "100", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.045865 |
-| `994d1a03c7d24acaa4971371e319adf3` | random_forest | `{"config_index": "4", "max_depth": "6", "max_features": "sqrt", "min_samples_leaf": "2", "model_type": "random_forest", "n_estimators": "200", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.087993 |
-| `50bcfb8af86341498442e02070758cf1` | random_forest | `{"config_index": "5", "max_depth": "None", "max_features": "1.0", "min_samples_leaf": "1", "model_type": "random_forest", "n_estimators": "300", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.150854 |
+| `d05021e446ab4049835151f7fb61461c` | logistic_regression | `{"C": "0.01", "config_index": "0", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.025054 |
+| `834b4949b3b84391997108e8e2a60211` | logistic_regression | `{"C": "1.0", "config_index": "1", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.002954 |
+| `99d5357aac16434ca6610fd7c51508ee` | logistic_regression | `{"C": "10.0", "config_index": "2", "max_iter": "3000", "model_type": "logistic_regression", "random_state": "42", "solver": "lbfgs"}` | 0.972263 | 0.002808 |
+| `6618960fd4d247448e564cd307aba5de` | random_forest | `{"config_index": "3", "max_depth": "3", "max_features": "sqrt", "min_samples_leaf": "3", "model_type": "random_forest", "n_estimators": "100", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.048502 |
+| `a18dbf65c8be44fabf2b71a351c79769` | random_forest | `{"config_index": "4", "max_depth": "6", "max_features": "sqrt", "min_samples_leaf": "2", "model_type": "random_forest", "n_estimators": "200", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.090593 |
+| `550a814efc014378947f73b5d6266f4e` | random_forest | `{"config_index": "5", "max_depth": "None", "max_features": "1.0", "min_samples_leaf": "1", "model_type": "random_forest", "n_estimators": "300", "n_jobs": "1", "random_state": "42"}` | 0.972263 | 0.156141 |
 
 Выбрана **lr-c001** по максимальному validation F1. При равенстве используется заранее заданный порядок конфигураций (config_index), поэтому выбор не зависит от случайных колебаний времени обучения. Test не использовался при выборе.
 
 ### Качество и время
 
-- logistic_regression: validation F1 0.9723–0.9723; обучение 0.0025–0.0080 с.
-- random_forest: validation F1 0.9723–0.9723; обучение 0.0459–0.1509 с.
+- logistic_regression: validation F1 0.9723–0.9723; обучение 0.0028–0.0251 с.
+- random_forest: validation F1 0.9723–0.9723; обучение 0.0485–0.1561 с.
 
 На этой небольшой выборке сравниваем качество на validation, а измеренное время характеризует только текущую машину. Увеличение числа деревьев и глубины оправдано лишь при улучшении validation F1; по этим шести запускам нельзя делать вывод обо всех возможных конфигурациях.
 
@@ -289,7 +289,9 @@ Test оценён после выбора модели. Загруженная �
 
 ### ClearML
 
-Статус: `skipped`. Task ID и Model ID не получены. Регистрация на сервере ещё не завершена; локальная проверка не заменяет этот пункт задания.
+- Task ID: `64792533e958490bae20904761b2a939`.
+- Model ID: `268c66f3432c40b984b0008c5fe3cd31` (Published).
+- [Открыть Task](https://app.clear.ml/projects/16b732e25fcb46be95d3a77b700ceb5b/tasks/64792533e958490bae20904761b2a939/output/log).
 
 ### Повторение в чистом окружении
 
@@ -309,8 +311,6 @@ poetry run python run_experiments.py \
 
 - Проверка зависимостей pip check: `passed`.
 - Проверка Poetry lock: `passed`.
-- Автоматические тесты: `6 passed in 2.83s`.
-- Проверка повторного запуска: `passed: 2 batches, 12 runs, one experiment, identical split and validation metrics`.
+- Автоматические тесты: `6 passed in 2.99s`.
+- Проверка повторного запуска: `passed: 3 batches, 18 runs, one experiment, identical split and validation metrics`.
 - Проверка восстановленных DVC-данных: `passed: Iris and Wine SHA-256 match practice 3`.
-
-Полный запуск и публикация в GitHub пока заблокированы отсутствием внешнего сетевого доступа в текущей среде. Для завершения из обычного терминала выполните `bash finish_practice.sh`: команда получит Dataset по ID, опубликует модель в ClearML, обновит идентификаторы в отчёте, выполнит проверки и отправит изменения в GitHub.
